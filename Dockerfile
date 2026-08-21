@@ -1,0 +1,39 @@
+ARG IMAGE_TAG
+
+FROM docker.io/intel/oneapi:${IMAGE_TAG} AS builder
+
+WORKDIR /
+
+ARG LLAMACPP_TAG
+
+# Clone llama.cpp
+RUN wget https://github.com/ggml-org/llama.cpp/archive/refs/tags/${LLAMACPP_TAG}.tar.gz
+# Extract llama.cpp
+RUN tar -xf ${LLAMACPP_TAG}.tar.gz
+RUN mv llama.cpp-${LLAMACPP_TAG} llama.cpp
+
+# Build with Intel SYCL support
+WORKDIR /llama.cpp
+RUN cd /llama.cpp
+RUN cmake -B build \
+    -DGGML_SYCL=ON \
+    -DCMAKE_C_COMPILER=icx \
+    -DCMAKE_CXX_COMPILER=icpx \
+    -DGGML_CUDA=OFF
+RUN cmake --build build --config Release --target llama-server
+
+#ENTRYPOINT ["/llama.cpp/build/bin/llama-server"]
+
+# ---- runtime stage ----
+
+ARG IMAGE_TAG
+
+FROM docker.io/intel/oneapi:${IMAGE_TAG}
+
+WORKDIR /
+
+COPY --from=builder /llama.cpp/build/bin /llamabins
+
+ENV LD_LIBRARY_PATH=/llamabins:$LD_LIBRARY_PATH
+
+ENTRYPOINT ["/llamabins/llama-server"]
