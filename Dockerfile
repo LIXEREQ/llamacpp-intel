@@ -11,6 +11,7 @@ RUN wget https://github.com/ggml-org/llama.cpp/archive/refs/tags/${LLAMACPP_TAG}
 # Extract llama.cpp
 RUN tar -xf ${LLAMACPP_TAG}.tar.gz
 RUN mv llama.cpp-${LLAMACPP_TAG} llama.cpp
+# The reason to use nightly builds is that stable release have a different version tag pre and post extraction
 
 # Build with Intel SYCL support
 WORKDIR /llama.cpp
@@ -21,8 +22,6 @@ RUN cmake -B build \
     -DCMAKE_CXX_COMPILER=icpx \
     -DGGML_CUDA=OFF
 RUN cmake --build build --config Release --target llama-server
-
-#ENTRYPOINT ["/llama.cpp/build/bin/llama-server"]
 
 # ---- runtime stage ----
 
