@@ -14,7 +14,7 @@ A tool to create a simple containerized build of [llama.cpp](https://github.com/
 
 ## Quick Start
 
-### 1. Edit `build.env` to select your Intel oneAPI image and llama.cpp version
+### 1. Edit `build.env` to select your Intel oneAPI image and llama.cpp version (HAS TO BE A NIGHTLY BUILD)
 
 ### 2. Configure the runtime variables and launch arguments in `runtime.env`
 
